@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="مساري">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f97316">
+<meta name="description" content="تطبيق تتبع السعرات الحرارية والوزن اليومي">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<title>مساري الصحي</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#060d18;--s1:#0d1929;--s2:#111f33;--card:#162540;--bdr:#1e3050;
+  --a:#f97316;--a2:#fb923c;--g:#22c55e;--r:#ef4444;--y:#eab308;--b:#60a5fa;
+  --p:#a78bfa;--tx:#f1f5f9;--mu:#94a3b8;--li:#cbd5e1;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{font-family:'Cairo',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh;direction:rtl;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 70% 40% at 15% 0%,rgba(249,115,22,.06) 0%,transparent 55%),
+             radial-gradient(ellipse 50% 35% at 85% 100%,rgba(34,197,94,.04) 0%,transparent 50%);}
+.wrap{max-width:980px;margin:0 auto;padding:14px;position:relative;z-index:1;}
+
+/* ── TOPBAR ── */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;
+  background:var(--s1);border:1px solid var(--bdr);border-radius:15px;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.logo h1{font-size:18px;font-weight:900;}.logo h1 span{color:var(--a);}
+.logo p{font-size:10px;color:var(--mu);margin-top:1px;}
+.dnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.dnav button{background:var(--card);border:1px solid var(--bdr);color:var(--tx);
+  padding:7px 11px;border-radius:8px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;}
+.dnav button:hover{border-color:var(--a);color:var(--a);}
+.ddisp{background:rgba(249,115,22,.12);border:1px solid rgba(249,115,22,.3);border-radius:9px;
+  padding:7px 14px;font-size:13px;font-weight:700;color:var(--a);cursor:pointer;white-space:nowrap;}
+.tbtn{background:var(--a)!important;color:#fff!important;border-color:var(--a)!important;}
+
+/* ── STATS ── */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:9px;margin-bottom:14px;}
+.sc{background:var(--card);border:1px solid var(--bdr);border-radius:13px;padding:13px 10px;text-align:center;}
+.sc .sv{font-size:19px;font-weight:900;line-height:1;color:var(--a);}
+.sc .sl{font-size:10px;color:var(--mu);margin-top:3px;}
+.sc.G .sv{color:var(--g);}.sc.B .sv{color:var(--b);}.sc.Y .sv{color:var(--y);}
+.sc.P .sv{color:var(--p);}.sc.R .sv{color:var(--r);}
+
+/* ── GOAL STRIP ── */
+.gstrip{background:linear-gradient(135deg,rgba(249,115,22,.13),rgba(249,115,22,.04));
+  border:1px solid rgba(249,115,22,.28);border-radius:15px;padding:16px 18px;
+  margin-bottom:14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.ring{position:relative;width:84px;height:84px;flex-shrink:0;}
+.ring svg{transform:rotate(-90deg);}
+.rct{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.rpct{font-size:16px;font-weight:900;color:var(--a);line-height:1;}
+.rlbl{font-size:9px;color:var(--mu);}
+.gm{flex:1;min-width:155px;}
+.gm h3{font-size:11px;color:var(--mu);margin-bottom:3px;}
+.gcal{font-size:30px;font-weight:900;line-height:1;}
+.gcal.ok{color:var(--g);}.gcal.warn{color:var(--y);}.gcal.over{color:var(--r);}
+.gsub{font-size:11px;color:var(--mu);margin-top:3px;}
+.gbars{flex:1;min-width:155px;}
+.mb{margin-bottom:7px;}
+.mbr{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px;}
+.mbt{height:5px;background:var(--bdr);border-radius:99px;overflow:hidden;}
+.mbf{height:100%;border-radius:99px;transition:width .5s;}
+.gdef{flex:1;min-width:145px;}
+.defbox{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.18);
+  border-radius:11px;padding:10px;text-align:center;}
+.defv{font-size:20px;font-weight:900;}
+.defl{font-size:10px;color:var(--mu);margin-top:2px;}
+
+/* ── WEIGHT ROW ── */
+.wrow{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px;}
+@media(max-width:540px){.wrow{grid-template-columns:1fr;}}
+.wcard{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px;}
+.wcard h3{font-size:12px;font-weight:700;color:var(--li);margin-bottom:10px;}
+.winputs{display:flex;gap:7px;align-items:flex-end;}
+.wf{flex:1;}
+.wf label{font-size:10px;color:var(--mu);display:block;margin-bottom:3px;}
+.wf input{background:var(--s1);border:1px solid var(--bdr);border-radius:8px;
+  padding:8px 9px;color:var(--tx);font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;
+  outline:none;width:100%;transition:border .2s;}
+.wf input:focus{border-color:var(--a);}
+.swbtn{padding:8px 12px;background:var(--a);border:none;border-radius:8px;color:#fff;
+  font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.wres{margin-top:8px;font-size:11px;color:var(--mu);line-height:1.5;}
+.wdiff.lost{color:var(--g);font-weight:700;}
+.wdiff.gained{color:var(--r);font-weight:700;}
+
+/* ── TABS ── */
+.mtabs{display:flex;gap:4px;margin-bottom:14px;background:var(--s1);
+  border:1px solid var(--bdr);border-radius:12px;padding:4px;overflow-x:auto;}
+.mta{flex:1;min-width:68px;padding:8px 4px;border-radius:8px;border:none;background:none;
+  color:var(--mu);font-family:'Cairo',sans-serif;font-size:11px;font-weight:700;
+  cursor:pointer;transition:all .2s;white-space:nowrap;text-align:center;}
+.mta.active{background:var(--card);color:var(--tx);border:1px solid var(--bdr);}
+.tpane{display:none;}.tpane.active{display:block;}
+
+/* ── MEAL SEL ── */
+.msel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px;}
+.msb{padding:9px 5px;border-radius:11px;border:2px solid var(--bdr);background:var(--card);
+  color:var(--mu);font-family:'Cairo',sans-serif;font-size:12px;font-weight:700;
+  cursor:pointer;transition:all .2s;text-align:center;position:relative;}
+.msb.active{border-color:var(--a);background:rgba(249,115,22,.09);color:var(--a);}
+.msb .me{font-size:17px;display:block;margin-bottom:2px;}
+.msb .mt{font-size:9px;display:block;opacity:.65;}
+.msb .mc{position:absolute;top:3px;left:5px;background:var(--a);color:#fff;
+  font-size:9px;font-weight:700;border-radius:99px;padding:1px 5px;}
+
+/* ── CART ── */
+.cartbox{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:13px;margin-bottom:13px;}
+.chd{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;}
+.chd h3{font-size:12px;font-weight:700;}
+.clbl{font-size:10px;color:var(--a);font-weight:700;background:rgba(249,115,22,.09);
+  border:1px solid rgba(249,115,22,.18);border-radius:5px;padding:2px 7px;}
+.cempty{text-align:center;padding:14px;color:var(--mu);font-size:11px;}
+.ci{display:flex;align-items:center;gap:7px;padding:7px 9px;
+  background:var(--s1);border-radius:8px;margin-bottom:4px;}
+.cin{flex:1;font-size:11px;font-weight:600;}
+.cid{font-size:10px;color:var(--mu);}
+.cicl{font-size:12px;font-weight:900;color:var(--a);}
+.cdel{background:none;border:none;color:var(--mu);cursor:pointer;font-size:12px;padding:2px 4px;border-radius:4px;}
+.cdel:hover{color:var(--r);}
+.cfoot{display:flex;align-items:center;justify-content:space-between;
+  padding:7px 9px;background:rgba(249,115,22,.06);border-radius:8px;
+  border:1px solid rgba(249,115,22,.13);margin-top:4px;}
+.cfl{font-size:11px;color:var(--mu);}
+.cfv{font-size:16px;font-weight:900;color:var(--a);}
+.combtn{width:100%;padding:11px;margin-top:9px;background:var(--a);border:none;
+  border-radius:10px;color:#fff;font-family:'Cairo',sans-serif;font-size:13px;
+  font-weight:900;cursor:pointer;transition:all .2s;}
+.combtn:hover{background:var(--a2);transform:translateY(-1px);}
+.combtn:disabled{background:var(--bdr);color:var(--mu);cursor:not-allowed;transform:none;}
+
+/* ── PICKER ── */
+.pbox{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:13px;}
+.pbox h3{font-size:12px;font-weight:700;margin-bottom:9px;}
+.crow{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:9px;}
+.ctab{background:var(--s1);border:1px solid var(--bdr);border-radius:6px;
+  padding:4px 9px;font-size:10px;color:var(--mu);cursor:pointer;font-family:'Cairo',sans-serif;transition:all .2s;}
+.ctab.active{border-color:var(--a);color:var(--a);background:rgba(249,115,22,.07);}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:5px;margin-bottom:9px;}
+.fc{background:var(--s1);border:1px solid var(--bdr);border-radius:9px;padding:7px 9px;cursor:pointer;transition:all .2s;}
+.fc:hover{border-color:var(--a);}.fc.sel{border-color:var(--g);background:rgba(34,197,94,.06);}
+.fc .fn{font-size:11px;font-weight:700;color:var(--li);}
+.fc .fu{font-size:9px;color:var(--mu);margin-top:1px;}
+.fc .fcc{font-size:10px;color:var(--a);font-weight:700;}
+
+/* ── ENTRY FORM ── */
+.ef{background:var(--s1);border:1px solid var(--bdr);border-radius:11px;padding:11px;margin-top:7px;}
+.ef h4{font-size:11px;font-weight:700;color:var(--a);margin-bottom:9px;}
+.urow{display:flex;background:var(--card);border:1px solid var(--bdr);border-radius:7px;overflow:hidden;margin-bottom:7px;}
+.ub{flex:1;padding:6px 2px;border:none;background:none;color:var(--mu);
+  font-family:'Cairo',sans-serif;font-size:9px;font-weight:700;cursor:pointer;transition:all .2s;}
+.ub.active{background:var(--a);color:#fff;}
+.uhint{font-size:10px;color:var(--mu);background:rgba(249,115,22,.05);border:1px solid rgba(249,115,22,.1);
+  border-radius:6px;padding:5px 8px;margin-bottom:7px;line-height:1.5;display:none;}
+.uhint.show{display:block;}.uhint strong{color:var(--a);}
+.fr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;}
+.ff{display:flex;flex-direction:column;gap:3px;}
+.ff label{font-size:10px;color:var(--mu);font-weight:600;}
+.ff input{background:var(--card);border:1px solid var(--bdr);border-radius:7px;
+  padding:7px 8px;color:var(--tx);font-family:'Cairo',sans-serif;font-size:12px;
+  outline:none;transition:border .2s;width:100%;}
+.ff input:focus{border-color:var(--a);}
+.ff input::placeholder{color:var(--mu);opacity:.35;}
+.acbtn{width:100%;padding:8px;background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.22);
+  border-radius:8px;color:var(--g);font-family:'Cairo',sans-serif;font-size:11px;
+  font-weight:700;cursor:pointer;transition:all .2s;margin-top:5px;}
+.acbtn:hover{background:rgba(34,197,94,.2);}
+.mantog{text-align:center;margin:7px 0;}
+.mantog button{background:none;border:1px dashed var(--bdr);border-radius:7px;
+  padding:5px 13px;color:var(--mu);font-family:'Cairo',sans-serif;font-size:10px;cursor:pointer;}
+.mantog button:hover{border-color:var(--a);color:var(--a);}
+
+/* ── LIST ── */
+.ltabs{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap;}
+.ltab{flex:1;min-width:60px;padding:6px 3px;border-radius:7px;border:1px solid var(--bdr);
+  background:var(--s1);color:var(--mu);font-family:'Cairo',sans-serif;
+  font-size:10px;font-weight:700;cursor:pointer;transition:all .2s;text-align:center;}
+.ltab.has{border-color:rgba(249,115,22,.3);color:var(--a);}
+.ltab.cur{background:var(--card);color:var(--tx);border-color:var(--li);}
+.mg{margin-bottom:13px;}
+.mghd{display:flex;align-items:center;gap:7px;padding:8px 11px;
+  background:var(--s1);border:1px solid var(--bdr);border-radius:9px 9px 0 0;
+  font-size:11px;font-weight:700;color:var(--mu);}
+.mghd .mgt{margin-right:auto;color:var(--a);font-size:12px;}
+.ir{display:flex;align-items:center;gap:8px;padding:8px 10px;
+  background:var(--card);border:1px solid var(--bdr);border-top:none;}
+.ir:last-child{border-radius:0 0 9px 9px;}
+.ir:hover{background:rgba(249,115,22,.03);}
+.irn{flex:1;font-size:11px;font-weight:600;}
+.ird{font-size:10px;color:var(--mu);}
+.irc{font-size:12px;font-weight:900;color:var(--a);white-space:nowrap;}
+.irc span{font-size:9px;color:var(--mu);font-weight:400;}
+.delbtn{background:none;border:none;color:var(--mu);cursor:pointer;font-size:11px;padding:3px;border-radius:4px;}
+.delbtn:hover{color:var(--r);}
+.clrbtn{background:none;border:1px solid var(--bdr);border-radius:5px;
+  color:var(--mu);font-family:'Cairo',sans-serif;font-size:10px;padding:3px 7px;cursor:pointer;}
+.clrbtn:hover{border-color:var(--r);color:var(--r);}
+.empt{text-align:center;padding:30px 20px;color:var(--mu);}
+.empt .ei{font-size:38px;margin-bottom:8px;}
+
+/* ── ANALYSIS ── */
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:12px;}
+@media(max-width:580px){.agrid{grid-template-columns:1fr;}}
+.acard{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:14px;}
+.acard h3{font-size:12px;font-weight:700;margin-bottom:11px;}
+.vrd{border-radius:10px;padding:11px 13px;margin-bottom:8px;display:flex;align-items:flex-start;gap:8px;}
+.vrd.good{background:rgba(34,197,94,.08);border:1px solid rgba(34,197,94,.22);}
+.vrd.warn{background:rgba(234,179,8,.08);border:1px solid rgba(234,179,8,.22);}
+.vrd.bad{background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.22);}
+.vrd.info{background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.22);}
+.vi{font-size:18px;line-height:1;flex-shrink:0;}
+.vt h4{font-size:12px;font-weight:700;margin-bottom:2px;}
+.vt p{font-size:11px;color:var(--mu);line-height:1.5;}
+.vrd.good .vt h4{color:var(--g);}.vrd.warn .vt h4{color:var(--y);}
+.vrd.bad .vt h4{color:var(--r);}.vrd.info .vt h4{color:var(--b);}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px;}
+.mc{background:var(--s1);border:1px solid var(--bdr);border-radius:8px;padding:8px;text-align:center;}
+.mc .mv{font-size:17px;font-weight:900;}.mc .ml{font-size:9px;color:var(--mu);margin-top:1px;}
+.mc.p .mv{color:var(--b);}.mc.c .mv{color:var(--y);}.mc.f .mv{color:var(--r);}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+@media(max-width:480px){.tgrid{grid-template-columns:1fr;}}
+.tc2{background:var(--s1);border:1px solid var(--bdr);border-radius:8px;padding:8px 10px;font-size:10px;color:var(--mu);line-height:1.5;}
+.tc2 strong{color:var(--li);display:block;margin-bottom:1px;font-size:10px;}
+
+/* ── HISTORY ── */
+.htoolbar{display:flex;align-items:center;gap:7px;margin-bottom:12px;flex-wrap:wrap;}
+.htoolbar select{background:var(--card);border:1px solid var(--bdr);border-radius:8px;
+  padding:6px 9px;color:var(--tx);font-family:'Cairo',sans-serif;font-size:11px;outline:none;}
+.hbtn{background:var(--card);border:1px solid var(--bdr);color:var(--mu);
+  padding:6px 11px;border-radius:8px;font-family:'Cairo',sans-serif;font-size:10px;cursor:pointer;}
+.hbtn:hover{border-color:var(--a);color:var(--a);}
+.hday{background:var(--card);border:1px solid var(--bdr);border-radius:13px;margin-bottom:8px;overflow:hidden;}
+.hdhd{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;cursor:pointer;}
+.hdhd:hover{background:rgba(249,115,22,.03);}
+.hddate{font-size:12px;font-weight:700;}
+.hdmeta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.hbdg{font-size:10px;font-weight:700;padding:2px 6px;border-radius:99px;}
+.hbdg.ok{background:rgba(34,197,94,.13);color:var(--g);}
+.hbdg.warn{background:rgba(234,179,8,.13);color:var(--y);}
+.hbdg.over{background:rgba(239,68,68,.13);color:var(--r);}
+.hdbody{display:none;padding:0 14px 13px;border-top:1px solid var(--bdr);}
+.hdbody.open{display:block;}
+.hdrow{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:5px;margin-top:9px;}
+.hst{background:var(--s1);border-radius:7px;padding:7px;text-align:center;}
+.hst .hv{font-size:15px;font-weight:900;color:var(--a);}
+.hst .hl{font-size:9px;color:var(--mu);margin-top:1px;}
+.hnotes{background:rgba(96,165,250,.05);border:1px solid rgba(96,165,250,.13);border-radius:8px;
+  padding:9px 11px;margin-top:8px;font-size:10px;color:var(--mu);line-height:1.6;}
+.hnotes strong{color:var(--b);display:block;margin-bottom:2px;font-size:11px;}
+
+/* ── PROGRESS ── */
+.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:9px;margin-bottom:13px;}
+.pcrd{background:var(--card);border:1px solid var(--bdr);border-radius:13px;padding:14px;}
+.pcrd h4{font-size:10px;color:var(--mu);margin-bottom:7px;}
+.pcrd .pv{font-size:26px;font-weight:900;}
+.pcrd .ps{font-size:10px;color:var(--mu);margin-top:3px;}
+.pv.gn{color:var(--g);}.pv.yw{color:var(--y);}.pv.rd{color:var(--r);}
+.pbw{margin-top:7px;}
+.pbt{height:7px;background:var(--bdr);border-radius:99px;overflow:hidden;}
+.pbf{height:100%;border-radius:99px;transition:width .7s;}
+.chwrap{background:var(--card);border:1px solid var(--bdr);border-radius:13px;padding:14px;margin-bottom:12px;}
+.chwrap h3{font-size:12px;font-weight:700;margin-bottom:10px;}
+canvas{display:block;width:100%;border-radius:7px;}
+
+/* ── NOTE CHIPS ── */
+.nchip{display:flex;align-items:flex-start;gap:7px;padding:8px 10px;
+  border-radius:9px;margin-bottom:5px;font-size:11px;line-height:1.5;}
+.nchip.g{background:rgba(34,197,94,.07);border:1px solid rgba(34,197,94,.18);}
+.nchip.w{background:rgba(234,179,8,.07);border:1px solid rgba(234,179,8,.18);}
+.nchip.b{background:rgba(239,68,68,.07);border:1px solid rgba(239,68,68,.18);}
+.nchip.i{background:rgba(96,165,250,.07);border:1px solid rgba(96,165,250,.18);}
+.nci{font-size:15px;flex-shrink:0;}
+.nct{color:var(--mu);}.nct strong{color:var(--tx);display:block;font-size:11px;margin-bottom:1px;}
+
+/* ── SCHED ── */
+.sdrow{display:flex;flex-wrap:wrap;gap:5px;}
+.sdb{padding:4px 9px;border-radius:6px;border:1px solid var(--bdr);background:var(--s1);font-size:10px;color:var(--mu);}
+.sdb.cardio{border-color:rgba(34,197,94,.25);background:rgba(34,197,94,.06);color:var(--g);}
+.sdb.iron{border-color:rgba(96,165,250,.25);background:rgba(96,165,250,.06);color:var(--b);}
+.sdb.rest{opacity:.5;}
+.sdb.today{box-shadow:0 0 0 2px var(--a);}
+
+.ai{animation:fi .3s ease;}
+@keyframes fi{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-thumb{background:var(--bdr);border-radius:99px;}
+</style>
+</head>
+
+<style>
+.install-bar{display:none;position:fixed;bottom:0;left:0;right:0;z-index:999;
+  background:linear-gradient(135deg,#f97316,#fb923c);padding:12px 16px;
+  align-items:center;justify-content:space-between;gap:10px;
+  box-shadow:0 -4px 20px rgba(249,115,22,.3);}
+.install-bar button{background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.3);
+  color:#fff;padding:8px 16px;border-radius:9px;font-family:Cairo,sans-serif;
+  font-size:12px;font-weight:700;cursor:pointer;}
+.install-bar .il{color:#fff;font-size:13px;font-weight:700;}
+.install-bar .is{color:rgba(255,255,255,.8);font-size:10px;}
+.offline-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:998;
+  background:#ef4444;color:#fff;text-align:center;padding:8px;font-size:12px;font-weight:700;}
+.safe-bottom{padding-bottom:env(safe-area-inset-bottom,0px);}
+</style>
+<body>
+<div class="wrap">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="logo"><h1>مساري <span>الصحي</span> 🏋️</h1><p>تتبع • تحليل • إنجاز</p></div>
+
+<!-- OFFLINE BAR -->
+<div class="offline-bar" id="offlineBar">📶 أنت غير متصل بالإنترنت — التطبيق يعمل بشكل طبيعي</div>
+
+<!-- INSTALL BAR -->
+<div class="install-bar" id="installBtn">
+  <div>
+    <div class="il">🏋️ ثبّت مساري الصحي</div>
+    <div class="is">أضفه لشاشتك الرئيسية مجاناً</div>
+  </div>
+  <button onclick="installApp()">تثبيت ⬇️</button>
+  <button onclick="document.getElementById('installBtn').style.display='none'">✕</button>
+</div>
+
+  <div class="dnav">
+    <button onclick="shiftDay(-1)">◀ السابق</button>
+    <div class="ddisp" id="ddisp">—</div>
+    <button onclick="shiftDay(1)">التالي ▶</button>
+    <button class="tbtn" onclick="goToday()">اليوم</button>
+  </div>
+</div>
+
+<!-- STATS -->
+<div class="sgrid">
+  <div class="sc"><div class="sv" id="sc_bmi">32.6</div><div class="sl">BMI</div></div>
+  <div class="sc G"><div class="sv" id="sc_tc">—</div><div class="sl">هدف السعرات</div></div>
+  <div class="sc B"><div class="sv" id="sc_tdee">—</div><div class="sl">TDEE</div></div>
+  <div class="sc Y"><div class="sv">700</div><div class="sl">عجز مستهدف</div></div>
+  <div class="sc P"><div class="sv" id="sc_tp">—</div><div class="sl">بروتين (جم)</div></div>
+  <div class="sc R"><div class="sv" id="sc_wks">—</div><div class="sl">أسابيع للهدف</div></div>
+</div>
+
+<!-- GOAL STRIP -->
+<div class="gstrip">
+  <div class="ring">
+    <svg width="84" height="84" viewBox="0 0 84 84">
+      <circle cx="42" cy="42" r="35" fill="none" stroke="#1e3050" stroke-width="7"/>
+      <circle cx="42" cy="42" r="35" fill="none" stroke="#f97316" stroke-width="7"
+        stroke-dasharray="219.9" stroke-dashoffset="219.9" stroke-linecap="round" id="rCirc"/>
+    </svg>
+    <div class="rct"><div class="rpct" id="rPct">0%</div><div class="rlbl">مكتمل</div></div>
+  </div>
+  <div class="gm">
+    <h3>السعرات اليوم</h3>
+    <div class="gcal ok" id="gcal">0</div>
+    <div class="gsub" id="gsub">ابدأ بتسجيل وجباتك 👇</div>
+  </div>
+  <div class="gbars">
+    <div class="mb"><div class="mbr"><span>🥩 بروتين</span><span id="pTxt">0/—</span></div>
+      <div class="mbt"><div class="mbf" id="pF" style="width:0%;background:#60a5fa"></div></div></div>
+    <div class="mb"><div class="mbr"><span>🍚 كارب</span><span id="cTxt">0/—</span></div>
+      <div class="mbt"><div class="mbf" id="cF" style="width:0%;background:#eab308"></div></div></div>
+    <div class="mb"><div class="mbr"><span>🧈 دهون</span><span id="fTxt">0/—</span></div>
+      <div class="mbt"><div class="mbf" id="fF" style="width:0%;background:#f87171"></div></div></div>
+  </div>
+  <div class="gdef">
+    <div class="defbox">
+      <div class="defv" id="defV" style="color:var(--g)">—</div>
+      <div class="defl">عجز اليوم (سعرة)</div>
+      <div style="margin-top:5px;font-size:9px;color:var(--mu)">متوسط أسبوع</div>
+      <div style="font-size:11px;font-weight:700;color:var(--g)" id="wkDef">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- WEIGHT -->
+<div class="wrow">
+  <div class="wcard">
+    <h3>⚖️ وزن قبل التمرين</h3>
+    <div class="winputs">
+      <div class="wf"><label>الوزن (كجم)</label><input type="number" id="wB" placeholder="93.0" step="0.1"></div>
+      <button class="swbtn" onclick="saveW('before')">💾 حفظ</button>
+    </div>
+    <div class="wres" id="wBR"></div>
+  </div>
+  <div class="wcard">
+    <h3>⚖️ وزن بعد التمرين</h3>
+    <div class="winputs">
+      <div class="wf"><label>الوزن (كجم)</label><input type="number" id="wA" placeholder="92.6" step="0.1"></div>
+      <button class="swbtn" onclick="saveW('after')">💾 حفظ</button>
+    </div>
+    <div class="wres" id="wAR"></div>
+  </div>
+</div>
+
+<!-- MAIN TABS -->
+<div class="mtabs">
+  <button class="mta active" onclick="swTab('add')">➕ إضافة</button>
+  <button class="mta" onclick="swTab('list')">📋 وجبات</button>
+  <button class="mta" onclick="swTab('analysis')">📊 تحليل</button>
+  <button class="mta" onclick="swTab('history')">📅 السجل</button>
+  <button class="mta" onclick="swTab('progress')">📈 التقدم</button>
+</div>
+
+<!-- TAB ADD -->
+<div class="tpane active" id="tp-add">
+  <div class="msel">
+    <button class="msb active" id="mb-lunch" onclick="selMeal('lunch')">
+      <span class="me">☀️</span>غداء<span class="mt">12:00 ظهراً</span>
+      <span class="mc" id="mc-lunch" style="display:none">0</span>
+    </button>
+    <button class="msb" id="mb-dinner" onclick="selMeal('dinner')">
+      <span class="me">🌙</span>عشاء<span class="mt">10:00 مساءً</span>
+      <span class="mc" id="mc-dinner" style="display:none">0</span>
+    </button>
+    <button class="msb" id="mb-snack" onclick="selMeal('snack')">
+      <span class="me">🍎</span>سناكس<span class="mt">في أي وقت</span>
+      <span class="mc" id="mc-snack" style="display:none">0</span>
+    </button>
+  </div>
+  <div class="cartbox">
+    <div class="chd"><h3>🛒 سلة الإضافة</h3><span class="clbl" id="clbl">الغداء</span></div>
+    <div id="cartItems"><div class="cempty">أضف أصنافك ثم اضغط "أضف الكل"</div></div>
+    <button class="combtn" id="combtn" onclick="commitCart()" disabled>✅ أضف الكل للوجبة</button>
+  </div>
+  <div class="pbox">
+    <h3>🔍 اختر صنفاً</h3>
+    <div class="crow" id="crow"></div>
+    <div class="fgrid" id="fgrid"></div>
+    <div class="ef" id="eFrm" style="display:none">
+      <h4 id="eTitle">—</h4>
+      <div class="urow">
+        <button class="ub active" id="u0" onclick="setU('gram')">⚖️ جرام</button>
+        <button class="ub" id="u1" onclick="setU('piece')">🔢 حبة</button>
+        <button class="ub" id="u2" onclick="setU('tbsp')">🥄 م.كبيرة</button>
+        <button class="ub" id="u3" onclick="setU('tsp')">🥄 م.صغيرة</button>
+      </div>
+      <div class="uhint" id="uHint"></div>
+      <div class="fr">
+        <div class="ff"><label id="qL">الكمية (جرام)</label><input type="number" id="eQ" placeholder="100" step="0.5"></div>
+        <div class="ff"><label id="cL">سعرات/100جم</label><input type="number" id="eCal" placeholder="—"></div>
+      </div>
+      <div class="fr">
+        <div class="ff"><label>بروتين/100جم</label><input type="number" id="eP" placeholder="0" step="0.1"></div>
+        <div class="ff"><label>كارب/100جم</label><input type="number" id="eC" placeholder="0" step="0.1"></div>
+      </div>
+      <div class="fr"><div class="ff"><label>دهون/100جم</label><input type="number" id="eF" placeholder="0" step="0.1"></div></div>
+      <button class="acbtn" onclick="addToCart()">+ أضف للسلة</button>
+    </div>
+    <div class="mantog"><button onclick="togManual()">✏️ أدخل صنفاً يدوياً</button></div>
+    <div class="ef" id="mFrm" style="display:none">
+      <h4 style="color:var(--b)">✏️ إدخال يدوي</h4>
+      <div class="fr"><div class="ff" style="grid-column:1/-1">
+        <label>اسم الصنف</label><input type="text" id="mN" placeholder="اكتب الاسم...">
+      </div></div>
+      <div class="urow">
+        <button class="ub active" id="mu0" onclick="setMU('gram')">⚖️ جرام</button>
+        <button class="ub" id="mu1" onclick="setMU('piece')">🔢 حبة</button>
+        <button class="ub" id="mu2" onclick="setMU('tbsp')">🥄 م.كبيرة</button>
+        <button class="ub" id="mu3" onclick="setMU('tsp')">🥄 م.صغيرة</button>
+      </div>
+      <div class="uhint" id="muHint"></div>
+      <div class="fr">
+        <div class="ff"><label id="mQL">الكمية (جرام)</label><input type="number" id="mQ" placeholder="100" step="0.5"></div>
+        <div class="ff"><label id="mCL">سعرات/100جم</label><input type="number" id="mCal" placeholder="—"></div>
+      </div>
+      <div class="fr">
+        <div class="ff"><label>بروتين/100جم</label><input type="number" id="mP" placeholder="0" step="0.1"></div>
+        <div class="ff"><label>كارب/100جم</label><input type="number" id="mC" placeholder="0" step="0.1"></div>
+      </div>
+      <div class="fr"><div class="ff"><label>دهون/100جم</label><input type="number" id="mF2" placeholder="0" step="0.1"></div></div>
+      <button class="acbtn" onclick="addManual()">+ أضف للسلة</button>
+    </div>
+  </div>
+</div>
+
+<!-- TAB LIST -->
+<div class="tpane" id="tp-list">
+  <div class="ltabs">
+    <button class="ltab cur" id="lt-all" onclick="setLV('all')">🍽️ الكل</button>
+    <button class="ltab" id="lt-lunch" onclick="setLV('lunch')">☀️ غداء</button>
+    <button class="ltab" id="lt-dinner" onclick="setLV('dinner')">🌙 عشاء</button>
+    <button class="ltab" id="lt-snack" onclick="setLV('snack')">🍎 سناكس</button>
+  </div>
+  <div id="iCont"></div>
+</div>
+
+<!-- TAB ANALYSIS -->
+<div class="tpane" id="tp-analysis">
+  <div class="agrid">
+    <div class="acard"><h3>📊 تقييم السعرات</h3><div id="calV"></div>
+      <div class="m3">
+        <div class="mc p"><div class="mv" id="tP">0</div><div class="ml">بروتين</div></div>
+        <div class="mc c"><div class="mv" id="tC">0</div><div class="ml">كارب</div></div>
+        <div class="mc f"><div class="mv" id="tF">0</div><div class="ml">دهون</div></div>
+      </div>
+    </div>
+    <div class="acard"><h3>⚖️ تحليل الوزن</h3><div id="wAnal"></div></div>
+  </div>
+  <div class="acard" style="margin-bottom:11px"><h3>💡 ملاحظات وتوصيات اليوم</h3><div id="aNotes"></div></div>
+  <div class="acard"><h3>📅 جدول التمارين</h3>
+    <div class="sdrow" id="sched"></div>
+    <div style="margin-top:9px;font-size:10px;color:var(--mu);line-height:1.6">
+      🏃 كارديو: السبت، الأحد، الثلاثاء، الأربعاء — الساعة 8:30 مساءً<br>
+      🏋️ حديد: الاثنين، الخميس — الساعة 8:30 مساءً &nbsp;|&nbsp; 😴 راحة: الجمعة
+    </div>
+  </div>
+</div>
+
+<!-- TAB HISTORY -->
+<div class="tpane" id="tp-history">
+  <div class="htoolbar">
+    <span style="font-size:13px;font-weight:700">📅 سجل الأيام</span>
+    <select id="hFilt" onchange="renderHistory()">
+      <option value="7">آخر 7 أيام</option>
+      <option value="14">آخر 14 يوم</option>
+      <option value="30">آخر 30 يوم</option>
+      <option value="all">الكل</option>
+    </select>
+    <button class="hbtn" onclick="exportData()">📤 تصدير CSV</button>
+  </div>
+  <div id="hList"></div>
+</div>
+
+<!-- TAB PROGRESS -->
+<div class="tpane" id="tp-progress">
+  <div class="pcards" id="pCards"></div>
+  <div class="chwrap"><h3>📉 منحنى الوزن</h3><canvas id="wChart" height="200"></canvas></div>
+  <div class="chwrap"><h3>🔥 السعرات اليومية</h3><canvas id="calChart" height="180"></canvas></div>
+  <div class="acard"><h3>🏆 تحليل التقدم الكامل</h3><div id="pNotes"></div></div>
+</div>
+
+</div><!-- /wrap -->
+<script>
+
+// ════════ IndexedDB (replaces localStorage) ════════
+var DB_NAME = 'masariDB', DB_VER = 1, DB_STORE = 'days';
+var idb = null;
+
+function openDB() {
+  return new Promise(function(resolve, reject) {
+    if (idb) { resolve(idb); return; }
+    var req = indexedDB.open(DB_NAME, DB_VER);
+    req.onupgradeneeded = function(e) {
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains(DB_STORE)) {
+        db.createObjectStore(DB_STORE, { keyPath: 'date' });
+      }
+    };
+    req.onsuccess = function(e) { idb = e.target.result; resolve(idb); };
+    req.onerror = function() { reject(req.error); };
+  });
+}
+
+function dbGet(key) {
+  return openDB().then(function(db) {
+    return new Promise(function(resolve) {
+      var tx = db.transaction(DB_STORE, 'readonly');
+      var req = tx.objectStore(DB_STORE).get(key);
+      req.onsuccess = function() { resolve(req.result ? req.result.data : null); };
+      req.onerror = function() { resolve(null); };
+    });
+  });
+}
+function dbSet(key, val) {
+  return openDB().then(function(db) {
+    return new Promise(function(resolve) {
+      var tx = db.transaction(DB_STORE, 'readwrite');
+      tx.objectStore(DB_STORE).put({ date: key, data: val });
+      tx.oncomplete = resolve;
+    });
+  });
+}
+function dbGetAll() {
+  return openDB().then(function(db) {
+    return new Promise(function(resolve) {
+      var tx = db.transaction(DB_STORE, 'readonly');
+      var req = tx.objectStore(DB_STORE).getAll();
+      req.onsuccess = function() {
+        var out = {};
+        (req.result || []).forEach(function(r) { out[r.date] = r.data; });
+        resolve(out);
+      };
+      req.onerror = function() { resolve({}); };
+    });
+  });
+}
+
+// Override storage functions to use IndexedDB
+function loadAll(cb) {
+  dbGetAll().then(function(data) {
+    _allData = data;
+    if (cb) cb(data);
+  });
+}
+function saveAll(data) {
+  _allData = data;
+  // async save — don't block UI
+}
+function getDay(k) { return (_allData && _allData[k]) || emptyDay(); }
+function setDay(k, v) {
+  if (!_allData) _allData = {};
+  _allData[k] = v;
+  dbSet(k, v); // persist to IndexedDB
+}
+var _allData = {};
+
+// ════════ PWA Install Prompt ════════
+var deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', function(e) {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBtn').style.display = 'flex';
+});
+window.addEventListener('appinstalled', function() {
+  document.getElementById('installBtn').style.display = 'none';
+  deferredPrompt = null;
+});
+function installApp() {
+  if (!deferredPrompt) {
+    alert('لتثبيت التطبيق على iOS:\n1. اضغط زر المشاركة ⬆️\n2. اختر "Add to Home Screen"\n3. اضغط "Add"');
+    return;
+  }
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(r) {
+    if (r.outcome === 'accepted') document.getElementById('installBtn').style.display = 'none';
+    deferredPrompt = null;
+  });
+}
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function() {
+    navigator.serviceWorker.register('sw.js').then(function(reg) {
+      console.log('SW registered:', reg.scope);
+    }).catch(function(e) { console.log('SW error:', e); });
+  });
+}
+
+// ════════ ASYNC INIT (wait for IndexedDB) ════════
+function appInit() {
+  loadAll(function(data) {
+    _allData = data;
+    renderDateDisp();
+    renderCatRow();
+    renderFoodGrid();
+    renderSched();
+    initStats();
+    loadDayUI();
+    // check URL params
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('tab')) swTab(params.get('tab'));
+  });
+}
+
+
+// ════════ FOOD DB ════════
+var DB = {
+'🥚 بيض وألبان':[
+  {n:'بيضة مسلوقة',u:'piece',g:50,cal:77,p:6.3,c:0.6,f:5.3,lb:'بيضة'},
+  {n:'بيضة مقلية',u:'piece',g:46,cal:90,p:6.3,c:0.4,f:6.8,lb:'بيضة'},
+  {n:'بياض بيضة',u:'piece',g:33,cal:17,p:3.6,c:0.2,f:0.1,lb:'بياضة'},
+  {n:'صفار بيضة',u:'piece',g:17,cal:55,p:2.7,c:0.6,f:4.5,lb:'صفارة'},
+  {n:'لبن كامل',u:'gram',cal:61,p:3.2,c:4.8,f:3.3},
+  {n:'لبن خالي دسم',u:'gram',cal:34,p:3.4,c:4.9,f:0.1},
+  {n:'زبادي كامل',u:'gram',cal:61,p:3.5,c:4.7,f:3.3},
+  {n:'زبادي خالي دسم',u:'gram',cal:56,p:10,c:3.6,f:0.4},
+  {n:'جبنة قريش',u:'gram',cal:98,p:11,c:3.4,f:4.3},
+  {n:'جبنة بيضاء',u:'gram',cal:264,p:18,c:0,f:21},
+  {n:'جبنة شيدر',u:'gram',cal:402,p:25,c:1.3,f:33},
+  {n:'جبنة مثلثات',u:'piece',g:21,cal:70,p:2.5,c:3,f:5.5,lb:'قطعة'},
+],
+'☕ مشروبات وشاي':[
+  {n:'شاي سادة بلا سكر',u:'gram',cal:1,p:0,c:0.2,f:0},
+  {n:'شاي بالحليب بلا سكر',u:'gram',cal:18,p:0.7,c:2,f:0.7},
+  {n:'شاي بالحليب + سكر',u:'gram',cal:18,p:0.7,c:2,f:0.7},
+  {n:'سكر أبيض',u:'piece',g:5,cal:20,p:0,c:5,f:0,lb:'ملعقة صغيرة'},
+  {n:'قهوة سادة',u:'gram',cal:2,p:0.3,c:0,f:0},
+  {n:'قهوة بالحليب',u:'gram',cal:25,p:0.9,c:2.5,f:1.2},
+  {n:'حليب كامل',u:'gram',cal:61,p:3.2,c:4.8,f:3.3},
+  {n:'حليب خالي دسم',u:'gram',cal:34,p:3.4,c:4.9,f:0.1},
+  {n:'عصير برتقال طبيعي',u:'gram',cal:45,p:0.7,c:10,f:0.2},
+  {n:'بروتين whey',u:'gram',cal:370,p:74,c:7,f:5},
+  {n:'ماء',u:'gram',cal:0,p:0,c:0,f:0},
+],
+'🍗 دواجن ولحوم':[
+  {n:'صدر دجاج مشوي',u:'gram',cal:165,p:31,c:0,f:3.6},
+  {n:'صدر دجاج مسلوق',u:'gram',cal:150,p:30,c:0,f:2.5},
+  {n:'فخذ دجاج مشوي',u:'gram',cal:209,p:26,c:0,f:11},
+  {n:'دجاج مقلي',u:'gram',cal:260,p:23,c:10,f:14},
+  {n:'لحم بقري مفروم',u:'gram',cal:215,p:26,c:0,f:12},
+  {n:'لحم بقري مشوي',u:'gram',cal:250,p:26,c:0,f:15},
+  {n:'لحم غنم',u:'gram',cal:294,p:25,c:0,f:21},
+  {n:'كبدة دجاج',u:'gram',cal:119,p:16,c:1,f:5},
+  {n:'تونة في الماء',u:'gram',cal:116,p:26,c:0,f:1},
+  {n:'تونة في الزيت',u:'gram',cal:198,p:29,c:0,f:9},
+  {n:'سمك سلمون',u:'gram',cal:208,p:20,c:0,f:13},
+  {n:'جمبري مسلوق',u:'gram',cal:99,p:21,c:0.9,f:1.1},
+  {n:'سردين بالزيت',u:'gram',cal:208,p:25,c:0,f:11},
+],
+'🍚 أرز ومعكرونة':[
+  {n:'أرز أبيض مسلوق',u:'gram',cal:130,p:2.7,c:28,f:0.3},
+  {n:'أرز بني مسلوق',u:'gram',cal:111,p:2.6,c:23,f:0.9},
+  {n:'مكرونة مسلوقة',u:'gram',cal:158,p:5.8,c:31,f:0.9},
+  {n:'شعرية مسلوقة',u:'gram',cal:150,p:5,c:30,f:0.6},
+  {n:'خبز أبيض شريحة',u:'piece',g:25,cal:66,p:2.2,c:12,f:0.8,lb:'شريحة'},
+  {n:'خبز أسمر شريحة',u:'piece',g:30,cal:74,p:3.9,c:12,f:1.3,lb:'شريحة'},
+  {n:'خبز تميس / بلدي',u:'piece',g:100,cal:265,p:9,c:49,f:3.2,lb:'رغيف'},
+  {n:'شوفان جاف',u:'gram',cal:389,p:17,c:66,f:7},
+  {n:'عصيدة شوفان',u:'gram',cal:68,p:2.4,c:12,f:1.4},
+],
+'🫘 بقوليات':[
+  {n:'عدس أحمر مطبوخ',u:'gram',cal:116,p:9,c:20,f:0.4},
+  {n:'عدس بني مطبوخ',u:'gram',cal:116,p:9,c:20,f:0.4},
+  {n:'عدس أخضر مطبوخ',u:'gram',cal:116,p:9,c:20,f:0.4},
+  {n:'شوربة عدس',u:'gram',cal:70,p:4,c:12,f:1},
+  {n:'حمص مطبوخ',u:'gram',cal:164,p:8.9,c:27,f:2.6},
+  {n:'حمص بالطحينة',u:'gram',cal:166,p:7.9,c:14,f:9.6},
+  {n:'فول مدمس',u:'gram',cal:110,p:7.6,c:18,f:0.5},
+  {n:'فاصوليا بيضاء',u:'gram',cal:127,p:8.7,c:23,f:0.5},
+  {n:'بازلاء خضراء',u:'gram',cal:84,p:5.4,c:15,f:0.4},
+  {n:'فريك مطبوخ',u:'gram',cal:120,p:4,c:25,f:1},
+  {n:'برغل مطبوخ',u:'gram',cal:83,p:3.1,c:19,f:0.2},
+  {n:'كينوا مطبوخة',u:'gram',cal:120,p:4.4,c:22,f:2},
+  {n:'ذرة مسلوقة',u:'gram',cal:96,p:3.4,c:21,f:1.5},
+],
+'🥔 بطاطس':[
+  {n:'بطاطس مسلوقة',u:'piece',g:150,cal:87,p:1.9,c:20,f:0.1,lb:'حبة'},
+  {n:'بطاطس مشوية',u:'piece',g:150,cal:130,p:2.5,c:28,f:2.5,lb:'حبة'},
+  {n:'بطاطس مقلية',u:'gram',cal:312,p:3.4,c:41,f:15},
+  {n:'بطاطا حلوة مشوية',u:'piece',g:130,cal:112,p:2,c:26,f:0.1,lb:'حبة'},
+  {n:'بطاطا حلوة مسلوقة',u:'piece',g:130,cal:86,p:1.6,c:20,f:0.1,lb:'حبة'},
+],
+'🥗 خضروات':[
+  {n:'طماطم',u:'piece',g:123,cal:22,p:1.1,c:4.8,f:0.2,lb:'حبة'},
+  {n:'خيارة',u:'piece',g:200,cal:15,p:0.6,c:3.6,f:0.1,lb:'خيارة'},
+  {n:'بصلة',u:'piece',g:110,cal:44,p:1.2,c:10,f:0.1,lb:'بصلة'},
+  {n:'ثوم (فص)',u:'piece',g:3,cal:4,p:0.2,c:1,f:0,lb:'فص'},
+  {n:'جزرة',u:'piece',g:61,cal:25,p:0.6,c:6,f:0.1,lb:'جزرة'},
+  {n:'فلفل رومي',u:'piece',g:120,cal:31,p:1,c:6,f:0.3,lb:'حبة'},
+  {n:'بروكلي',u:'gram',cal:35,p:2.4,c:7,f:0.4},
+  {n:'كوسا مسلوقة',u:'gram',cal:17,p:1.2,c:3.5,f:0.3},
+  {n:'سبانخ',u:'gram',cal:23,p:3,c:3.7,f:0.3},
+  {n:'خس',u:'gram',cal:15,p:1.4,c:2.9,f:0.2},
+],
+'🍌 فواكه':[
+  {n:'موزة',u:'piece',g:118,cal:89,p:1.1,c:23,f:0.3,lb:'موزة'},
+  {n:'تفاحة',u:'piece',g:182,cal:52,p:0.3,c:14,f:0.2,lb:'تفاحة'},
+  {n:'برتقالة',u:'piece',g:131,cal:47,p:0.9,c:12,f:0.1,lb:'برتقالة'},
+  {n:'تمرة',u:'piece',g:24,cal:66,p:0.4,c:18,f:0.1,lb:'تمرة'},
+  {n:'مانجو',u:'piece',g:200,cal:60,p:0.8,c:15,f:0.4,lb:'مانجو'},
+  {n:'أفوكادو',u:'piece',g:150,cal:240,p:3,c:13,f:22,lb:'حبة'},
+  {n:'فراولة',u:'gram',cal:33,p:0.7,c:8,f:0.3},
+  {n:'كيوي',u:'piece',g:76,cal:42,p:0.8,c:10,f:0.4,lb:'كيوي'},
+],
+'🫒 دهون وتوابل':[
+  {n:'زيت زيتون',u:'gram',cal:884,p:0,c:0,f:100},
+  {n:'زيت نباتي',u:'gram',cal:884,p:0,c:0,f:100},
+  {n:'زبدة',u:'gram',cal:717,p:0.9,c:0.1,f:81},
+  {n:'طحينة',u:'gram',cal:595,p:17,c:21,f:54},
+  {n:'مايونيز',u:'gram',cal:680,p:1,c:0.6,f:75},
+  {n:'عسل',u:'gram',cal:304,p:0.3,c:82,f:0},
+  {n:'سكر',u:'gram',cal:387,p:0,c:100,f:0},
+  {n:'كاتشاب',u:'gram',cal:101,p:1.3,c:25,f:0.1},
+],
+'🥜 مكسرات':[
+  {n:'لوز',u:'gram',cal:579,p:21,c:22,f:50},
+  {n:'كاجو',u:'gram',cal:553,p:18,c:30,f:44},
+  {n:'فول سوداني',u:'gram',cal:567,p:26,c:16,f:49},
+  {n:'زبدة فول سوداني',u:'gram',cal:588,p:25,c:20,f:50},
+  {n:'بذور شيا',u:'gram',cal:486,p:17,c:42,f:31},
+],
+};
+
+// ════════ CONSTANTS ════════
+var TBSP=15, TSP=5, CIRC=219.9;
+var START_W=93, GOAL_W=75, HEIGHT=1.69, AGE=30;
+var DAYS_AR=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+var MONTHS_AR=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+var MNAMES={lunch:'الغداء ☀️',dinner:'العشاء 🌙',snack:'السناكس 🍎'};
+var MLBLS={lunch:'الغداء',dinner:'العشاء',snack:'السناكس'};
+
+// ════════ STATE ════════
+var curDate=todayKey();
+var activeMeal='lunch', activeCat=Object.keys(DB)[0];
+var selFoodObj=null, activeUnit='gram', manualUnit='gram';
+var listView='all', cart=[], manualOpen=false;
+
+// ════════ STORAGE ════════
+// [replaced by IndexedDB version]');}catch(e){return {};}}
+// [replaced by IndexedDB version]catch(e){}}
+// [replaced by IndexedDB version]
+// [replaced by IndexedDB version]
+function emptyDay(){return{meals:{lunch:[],dinner:[],snack:[]},weights:{before:null,after:null}};}
+
+// ════════ DATE HELPERS ════════
+function todayKey(){var n=new Date();return n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate());}
+function p2(n){return String(n).padStart(2,'0');}
+function keyToDate(k){var a=k.split('-');return new Date(parseInt(a[0]),parseInt(a[1])-1,parseInt(a[2]));}
+function r1(n){return Math.round(n*10)/10;}
+function formatDate(k){
+  var dt=keyToDate(k),today=todayKey();
+  var prefix=k===today?'اليوم • ':'';
+  var yd=new Date();yd.setDate(yd.getDate()-1);
+  var yk=yd.getFullYear()+'-'+p2(yd.getMonth()+1)+'-'+p2(yd.getDate());
+  if(k===yk)prefix='أمس • ';
+  return prefix+DAYS_AR[dt.getDay()]+' '+dt.getDate()+' '+MONTHS_AR[dt.getMonth()];
+}
+
+// ════════ TARGETS ════════
+function getW(){
+  var all=loadAll(),keys=Object.keys(all).sort().reverse();
+  for(var i=0;i<keys.length;i++){
+    var w=all[keys[i]].weights;
+    if(w&&w.after)return w.after;
+    if(w&&w.before)return w.before;
+  }
+  return START_W;
+}
+function getT(){
+  var w=getW();
+  var bmr=10*w+6.25*HEIGHT*100-5*AGE+5;
+  var tdee=Math.round(bmr*1.55);
+  var tc=Math.round(tdee-700);
+  var tp=Math.round(w*2.0);
+  var tf=Math.round(tc*.25/9);
+  var tcar=Math.round((tc-tp*4-tf*9)/4);
+  var bmi=r1(w/(HEIGHT*HEIGHT));
+  return{w:w,bmr:bmr,tdee:tdee,tc:tc,tp:tp,tf:tf,tcar:tcar,bmi:bmi};
+}
+
+// ════════ INIT ════════
+// [replaced by IndexedDB version]
+function initStats(){
+  var T=getT();
+  var wks=T.w>GOAL_W?Math.ceil((T.w-GOAL_W)/(700*7/7700)):0;
+  document.getElementById('sc_bmi').textContent=T.bmi;
+  document.getElementById('sc_tc').textContent=T.tc;
+  document.getElementById('sc_tdee').textContent=T.tdee;
+  document.getElementById('sc_tp').textContent=T.tp;
+  document.getElementById('sc_wks').textContent=wks>0?wks:'🎯';
+}
+
+// ════════ DATE NAV ════════
+function renderDateDisp(){document.getElementById('ddisp').textContent=formatDate(curDate);}
+function shiftDay(d){
+  var dt=keyToDate(curDate);dt.setDate(dt.getDate()+d);
+  var nk=dt.getFullYear()+'-'+p2(dt.getMonth()+1)+'-'+p2(dt.getDate());
+  if(nk>todayKey())return;
+  curDate=nk;renderDateDisp();loadDayUI();
+}
+function goToday(){curDate=todayKey();renderDateDisp();loadDayUI();}
+
+// ════════ LOAD DAY ════════
+function loadDayUI(){
+  var day=getDay(curDate);
+  document.getElementById('wB').value=day.weights.before||'';
+  document.getElementById('wA').value=day.weights.after||'';
+  updateWR('before');updateWR('after');
+  cart=[];renderCart();
+  updateUI();
+}
+
+// ════════ WEIGHT ════════
+function saveW(t){
+  var id=t==='before'?'wB':'wA';
+  var val=parseFloat(document.getElementById(id).value);
+  if(!val||val<30||val>300){alert('أدخل وزناً صحيحاً');return;}
+  var day=getDay(curDate);
+  day.weights[t]=val;
+  setDay(curDate,day);
+  updateWR(t);updateUI();initStats();
+}
+function updateWR(t){
+  var id=t==='before'?'wBR':'wAR';
+  var el=document.getElementById(id);
+  var day=getDay(curDate);
+  var w=day.weights[t];
+  if(!w){el.innerHTML='';return;}
+  var lost=r1(START_W-w);
+  var pct=Math.max(0,Math.round(lost/(START_W-GOAL_W)*100));
+  var cls=lost>=0?'lost':'gained';
+  el.innerHTML='الوزن: <span class="wdiff '+cls+'">'+w+' كجم</span> • '+(lost>=0?'خسرت ':'اكتسبت ')+'<strong>'+Math.abs(lost)+' كجم</strong> ('+pct+'%)';
+  if(t==='after'){
+    var bw=day.weights.before;
+    if(bw&&w){var d2=r1(bw-w);el.innerHTML+='<br>فرق التمرين: <span class="wdiff '+(d2>=0?'lost':'gained')+'">'+(d2>=0?'-':'+')+Math.abs(d2)+' كجم</span>';}
+  }
+}
+
+// ════════ CAT & FOOD GRID ════════
+function renderCatRow(){
+  document.getElementById('crow').innerHTML=Object.keys(DB).map(function(c){
+    return '<div class="ctab'+(c===activeCat?' active':'')+'" onclick="selCat(\''+c+'\')">'+c+'</div>';
+  }).join('');
+}
+function selCat(c){activeCat=c;renderCatRow();renderFoodGrid();}
+function renderFoodGrid(){
+  document.getElementById('fgrid').innerHTML=DB[activeCat].map(function(f,i){
+    var isSel=selFoodObj&&selFoodObj._cat===activeCat&&selFoodObj._idx===i;
+    var hint=f.u==='piece'?f.lb+' ≈ '+Math.round(f.cal*(f.g||50)/100)+'ك':'م.ك≈'+Math.round(f.cal*TBSP/100)+'ك';
+    return '<div class="fc'+(isSel?' sel':'')+'" onclick="doSelFood(\''+activeCat+'\','+i+')">'+
+      '<div class="fn">'+f.n+'</div><div class="fu">'+hint+'</div>'+
+      '<div class="fcc">'+f.cal+'ك/100جم</div></div>';
+  }).join('');
+}
+function doSelFood(cat,idx){
+  selFoodObj=Object.assign({},DB[cat][idx],{_cat:cat,_idx:idx});
+  renderFoodGrid();
+  var ef=document.getElementById('eFrm');
+  ef.style.display='block';
+  ef.scrollIntoView({behavior:'smooth',block:'nearest'});
+  document.getElementById('eTitle').textContent='📌 '+selFoodObj.n;
+  if(selFoodObj.u==='piece'){setU('piece');}else{setU('gram');}
+}
+
+// ════════ UNIT SWITCH ════════
+function setU(u){
+  activeUnit=u;
+  ['gram','piece','tbsp','tsp'].forEach(function(x,i){document.getElementById('u'+i).classList.toggle('active',x===u);});
+  applyUnit(u,'qL','cL','eQ','eCal','eP','eC','eF','uHint',selFoodObj);
+}
+function setMU(u){
+  manualUnit=u;
+  ['gram','piece','tbsp','tsp'].forEach(function(x,i){document.getElementById('mu'+i).classList.toggle('active',x===u);});
+  var ql=document.getElementById('mQL'),cl=document.getElementById('mCL'),h=document.getElementById('muHint');
+  h.className='uhint';
+  if(u==='gram'){ql.textContent='الكمية (جرام)';cl.textContent='سعرات/100جم';}
+  else if(u==='piece'){ql.textContent='عدد الحبات';cl.textContent='سعرات/حبة';h.className='uhint show';h.innerHTML='💡 أدخل سعرات الحبة الواحدة';}
+  else if(u==='tbsp'){ql.textContent='عدد الملاعق الكبيرة';cl.textContent='سعرات/100جم';h.className='uhint show';h.innerHTML='🥄 ملعقة كبيرة = '+TBSP+'جم';}
+  else{ql.textContent='عدد الملاعق الصغيرة';cl.textContent='سعرات/100جم';h.className='uhint show';h.innerHTML='🥄 ملعقة صغيرة = '+TSP+'جم';}
+}
+function applyUnit(u,qlId,clId,qId,calId,pId,cId,fId,hId,food){
+  var ql=document.getElementById(qlId),cl=document.getElementById(clId),h=document.getElementById(hId);
+  h.className='uhint';
+  if(u==='gram'){
+    ql.textContent='الكمية (جرام)';cl.textContent='سعرات/100جم';
+    if(food){fillF(calId,pId,cId,fId,food.cal,food.p,food.c,food.f);}
+    document.getElementById(qId).value=100;
+  }else if(u==='piece'){
+    var lb=food?food.lb||'حبة':'حبة',gp=food?food.g||50:50;
+    ql.textContent='عدد ('+lb+')';cl.textContent='سعرات/'+lb;
+    h.className='uhint show';
+    if(food){var f2=gp/100;fillF(calId,pId,cId,fId,Math.round(food.cal*f2),r1(food.p*f2),r1(food.c*f2),r1(food.f*f2));
+      h.innerHTML='💡 <strong>'+lb+' واحدة (~'+gp+'جم) ≈ '+Math.round(food.cal*f2)+' سعرة</strong>';}
+    document.getElementById(qId).value=1;
+  }else if(u==='tbsp'){
+    ql.textContent='عدد الملاعق الكبيرة';cl.textContent='سعرات/100جم';
+    h.className='uhint show';
+    if(food){fillF(calId,pId,cId,fId,food.cal,food.p,food.c,food.f);
+      h.innerHTML='🥄 ملعقة كبيرة = '+TBSP+'جم • <strong>كل ملعقة ≈ '+Math.round(food.cal*TBSP/100)+' سعرة</strong>';}
+    document.getElementById(qId).value=1;
+  }else{
+    ql.textContent='عدد الملاعق الصغيرة';cl.textContent='سعرات/100جم';
+    h.className='uhint show';
+    if(food){fillF(calId,pId,cId,fId,food.cal,food.p,food.c,food.f);
+      h.innerHTML='🥄 ملعقة صغيرة = '+TSP+'جم • <strong>كل ملعقة ≈ '+Math.round(food.cal*TSP/100)+' سعرة</strong>';}
+    document.getElementById(qId).value=1;
+  }
+}
+function fillF(ci,pi,ci2,fi,cal,p,c,f){
+  document.getElementById(ci).value=cal;document.getElementById(pi).value=p;
+  document.getElementById(ci2).value=c;document.getElementById(fi).value=f;
+}
+
+// ════════ ADD TO CART ════════
+function addToCart(){
+  if(!selFoodObj){alert('اختر صنفاً أولاً');return;}
+  var qty=parseFloat(document.getElementById('eQ').value);
+  var cal=parseFloat(document.getElementById('eCal').value)||0;
+  var p=parseFloat(document.getElementById('eP').value)||0;
+  var c=parseFloat(document.getElementById('eC').value)||0;
+  var f=parseFloat(document.getElementById('eF').value)||0;
+  if(!qty||qty<=0){alert('أدخل الكمية');return;}
+  var res=calcI(activeUnit,qty,cal,p,c,f,selFoodObj.lb||'حبة');
+  res.name=selFoodObj.n;res.id=Date.now()+Math.random();
+  cart.push(res);renderCart();
+  document.getElementById('eQ').value='';
+  document.getElementById('eFrm').style.display='none';
+  selFoodObj=null;renderFoodGrid();
+}
+function togManual(){manualOpen=!manualOpen;document.getElementById('mFrm').style.display=manualOpen?'block':'none';}
+function addManual(){
+  var name=document.getElementById('mN').value.trim();
+  var qty=parseFloat(document.getElementById('mQ').value);
+  var cal=parseFloat(document.getElementById('mCal').value)||0;
+  var p=parseFloat(document.getElementById('mP').value)||0;
+  var c=parseFloat(document.getElementById('mC').value)||0;
+  var f=parseFloat(document.getElementById('mF2').value)||0;
+  if(!name||!qty){alert('أدخل الاسم والكمية');return;}
+  var res=calcI(manualUnit,qty,cal,p,c,f,'حبة');
+  res.name=name;res.id=Date.now()+Math.random();
+  cart.push(res);renderCart();
+  ['mN','mQ','mCal','mP','mC','mF2'].forEach(function(id){document.getElementById(id).value='';});
+}
+function calcI(unit,qty,cal,p,c,f,lb){
+  var fac,dq,isPc=(unit==='piece');
+  if(unit==='gram'){fac=qty/100;dq=qty+'جم';}
+  else if(unit==='piece'){fac=qty;dq=qty+' '+(lb||'حبة');}
+  else if(unit==='tbsp'){fac=qty*TBSP/100;dq=qty+' م.كبيرة';}
+  else{fac=qty*TSP/100;dq=qty+' م.صغيرة';}
+  return{dispQty:dq,
+    cal:isPc?Math.round(cal*qty):Math.round(cal*fac),
+    p:isPc?r1(p*qty):r1(p*fac),
+    c:isPc?r1(c*qty):r1(c*fac),
+    f:isPc?r1(f*qty):r1(f*fac)};
+}
+function remCart(id){cart=cart.filter(function(i){return i.id!==id;});renderCart();}
+function renderCart(){
+  var ci=document.getElementById('cartItems'),cb=document.getElementById('combtn');
+  if(!cart.length){ci.innerHTML='<div class="cempty">أضف أصنافك ثم اضغط الزر</div>';cb.disabled=true;return;}
+  var tot=cart.reduce(function(s,i){return s+i.cal;},0);
+  ci.innerHTML=cart.map(function(it){
+    return '<div class="ci"><div style="flex:1"><div class="cin">'+it.name+'</div>'+
+      '<div class="cid">'+it.dispQty+' • ب:'+it.p+' ك:'+it.c+' د:'+it.f+'</div></div>'+
+      '<div class="cicl">'+it.cal+'ك</div>'+
+      '<button class="cdel" onclick="remCart('+it.id+')">✕</button></div>';
+  }).join('')+'<div class="cfoot"><span class="cfl">'+cart.length+' صنف</span><strong class="cfv">'+tot+' سعرة</strong></div>';
+  cb.disabled=false;
+}
+function commitCart(){
+  if(!cart.length)return;
+  var day=getDay(curDate);
+  cart.forEach(function(it){
+    var item=Object.assign({},it,{id:Date.now()+Math.random()});
+    day.meals[activeMeal].push(item);
+  });
+  setDay(curDate,day);
+  cart=[];renderCart();updateUI();updMealCounts();swTab('list');setLV(activeMeal);
+}
+
+// ════════ MEAL SELECT ════════
+function selMeal(m){
+  activeMeal=m;
+  ['lunch','dinner','snack'].forEach(function(x){document.getElementById('mb-'+x).classList.toggle('active',x===m);});
+  document.getElementById('clbl').textContent=MLBLS[m];
+}
+function updMealCounts(){
+  var day=getDay(curDate);
+  ['lunch','dinner','snack'].forEach(function(m){
+    var n=day.meals[m].length,el=document.getElementById('mc-'+m);
+    el.textContent=n;el.style.display=n>0?'inline':'none';
+  });
+}
+
+// ════════ LIST ════════
+function setLV(v){
+  listView=v;
+  ['all','lunch','dinner','snack'].forEach(function(x){
+    var el=document.getElementById('lt-'+x);
+    if(el)el.classList.toggle('cur',x===v);
+  });
+  renderItems();
+}
+function updListTabs(){
+  var day=getDay(curDate);
+  ['lunch','dinner','snack'].forEach(function(m){
+    var el=document.getElementById('lt-'+m);
+    if(el)el.classList.toggle('has',day.meals[m].length>0);
+  });
+}
+function renderItems(){
+  var cont=document.getElementById('iCont'),day=getDay(curDate);
+  var toShow=listView==='all'?['lunch','dinner','snack']:[listView];
+  var total=toShow.reduce(function(s,m){return s+day.meals[m].length;},0);
+  if(!total){cont.innerHTML='<div class="empt"><div class="ei">🍽️</div><p>لا توجد أصناف لهذا اليوم</p></div>';return;}
+  cont.innerHTML=toShow.map(function(m){
+    var items=day.meals[m];if(!items.length)return'';
+    var mCal=items.reduce(function(s,i){return s+i.cal;},0);
+    return'<div class="mg ai">'+
+      '<div class="mghd"><span>'+MNAMES[m]+'</span><span class="mgt">'+mCal+' سعرة</span>'+
+      '<button class="clrbtn" onclick="clrMeal(\''+m+'\')">مسح</button></div>'+
+      items.map(function(it){return'<div class="ir">'+
+        '<div style="flex:1"><div class="irn">'+it.name+'</div>'+
+        '<div class="ird">'+it.dispQty+' • ب:'+it.p+'جم ك:'+it.c+'جم د:'+it.f+'جم</div></div>'+
+        '<div class="irc">'+it.cal+'<span> سعرة</span></div>'+
+        '<button class="delbtn" onclick="delItem(\''+m+'\','+it.id+')">✕</button></div>';}).join('')+
+      '</div>';
+  }).join('');
+}
+function delItem(m,id){
+  var day=getDay(curDate);
+  day.meals[m]=day.meals[m].filter(function(i){return i.id!==id;});
+  setDay(curDate,day);updateUI();updMealCounts();
+}
+function clrMeal(m){
+  var day=getDay(curDate);day.meals[m]=[];setDay(curDate,day);updateUI();updMealCounts();renderItems();
+}
+
+// ════════ TOTALS ════════
+function getDayTotals(dayObj){
+  var all=[].concat(dayObj.meals.lunch||[],dayObj.meals.dinner||[],dayObj.meals.snack||[]);
+  return{cal:all.reduce(function(s,i){return s+i.cal;},0),
+    p:r1(all.reduce(function(s,i){return s+i.p;},0)),
+    c:r1(all.reduce(function(s,i){return s+i.c;},0)),
+    f:r1(all.reduce(function(s,i){return s+i.f;},0))};
+}
+
+// ════════ UPDATE UI ════════
+function updateUI(){
+  var day=getDay(curDate),T=getT(),t=getDayTotals(day);
+  var pct=Math.min(Math.round(t.cal/T.tc*100),100);
+  document.getElementById('rCirc').style.strokeDashoffset=CIRC-CIRC*pct/100;
+  document.getElementById('rPct').textContent=pct+'%';
+  document.getElementById('gcal').textContent=t.cal;
+  var diff=T.tc-t.cal,el=document.getElementById('gcal'),st=document.getElementById('gsub');
+  el.className='gcal';
+  if(t.cal===0){st.textContent='ابدأ بتسجيل وجباتك 👇';el.classList.add('ok');}
+  else if(t.cal<T.tc*.7){st.textContent='⚠️ تحتاج '+diff+' سعرة إضافية';el.classList.add('warn');}
+  else if(t.cal<=T.tc*1.05){st.textContent='✅ ممتاز! متبقي '+Math.max(0,diff)+' سعرة';el.classList.add('ok');}
+  else{st.textContent='❌ تجاوزت الهدف بـ '+Math.abs(diff)+' سعرة';el.classList.add('over');}
+  var defToday=T.tdee-t.cal;
+  var dv=document.getElementById('defV');
+  dv.textContent=(defToday>=0?'+':'')+defToday;
+  dv.style.color=defToday>=700?'var(--g)':defToday>=400?'var(--y)':'var(--r)';
+  var avg7=get7Defs(T);
+  document.getElementById('wkDef').textContent=(avg7>=0?'+':'')+(avg7*7)+' /أسبوع';
+  document.getElementById('pTxt').textContent=t.p+'/'+T.tp+'جم';
+  document.getElementById('cTxt').textContent=t.c+'/'+T.tcar+'جم';
+  document.getElementById('fTxt').textContent=t.f+'/'+T.tf+'جم';
+  document.getElementById('pF').style.width=Math.min(t.p/T.tp*100,100)+'%';
+  document.getElementById('cF').style.width=Math.min(t.c/T.tcar*100,100)+'%';
+  document.getElementById('fF').style.width=Math.min(t.f/T.tf*100,100)+'%';
+  renderItems();updMealCounts();updListTabs();renderAnalysis();
+}
+function get7Defs(T){
+  var all=loadAll(),sum=0,cnt=0;
+  for(var i=0;i<7;i++){var d2=new Date();d2.setDate(d2.getDate()-i);
+    var k=d2.getFullYear()+'-'+p2(d2.getMonth()+1)+'-'+p2(d2.getDate());
+    if(all[k]){var t2=getDayTotals(all[k]);sum+=T.tdee-t2.cal;cnt++;}}
+  return cnt?Math.round(sum/cnt):0;
+}
+
+// ════════ ANALYSIS ════════
+function renderAnalysis(){
+  var day=getDay(curDate),T=getT(),t=getDayTotals(day);
+  document.getElementById('tP').textContent=t.p;
+  document.getElementById('tC').textContent=t.c;
+  document.getElementById('tF').textContent=t.f;
+  // cal verdict
+  var vb=document.getElementById('calV'),diff=t.cal-T.tc;
+  if(t.cal===0){vb.innerHTML=mkV('info','📝','لم تُسجل شيئاً بعد','ابدأ بتسجيل وجباتك.');}
+  else if(diff<-400){vb.innerHTML=mkV('warn','⚠️','سعرات منخفضة جداً','أكلت '+t.cal+' من '+T.tc+'. زد وجبة — النقص الشديد يحرق العضلات.');}
+  else if(diff<=-50){vb.innerHTML=mkV('good','🎯','ممتاز! في النطاق المثالي',t.cal+' من '+T.tc+' سعرة. مثالي لخسارة الدهون.');}
+  else if(diff<=150){vb.innerHTML=mkV('good','✅','على هدفك',t.cal+' سعرة.');}
+  else if(diff<=350){vb.innerHTML=mkV('warn','🟡','تجاوزت قليلاً','زيادة '+diff+' سعرة. الكارديو يعوضها.');}
+  else{vb.innerHTML=mkV('bad','❌','تجاوزت الهدف','زيادة '+Math.abs(diff)+' سعرة. قلل الكميات غداً.');}
+  // weight
+  renderWAnal(day);
+  // notes
+  renderNotes(day,t,T);
+}
+function mkV(cls,icon,title,body){return '<div class="vrd '+cls+'"><div class="vi">'+icon+'</div><div class="vt"><h4>'+title+'</h4><p>'+body+'</p></div></div>';}
+function renderWAnal(day){
+  var el=document.getElementById('wAnal'),bw=day.weights.before,aw=day.weights.after;
+  if(!bw&&!aw){el.innerHTML=mkV('info','⚖️','لم تُسجل الوزن','سجل وزنك قبل وبعد التمرين.');return;}
+  var html='';
+  if(bw){var l=r1(START_W-bw),cls=l>0?'good':l===0?'info':'warn';
+    html+=mkV(cls,l>0?'📉':'📈','الوزن قبل التمرين: '+bw+' كجم',(l>0?'خسرت ':l<0?'اكتسبت ':'لم يتغير وزنك')+(l!==0?' <strong>'+Math.abs(l)+' كجم</strong> ('+Math.max(0,Math.round(l/(START_W-GOAL_W)*100))+'%)':'')+'.');}
+  if(aw){var lt=r1(START_W-aw);
+    html+=mkV(lt>0?'good':'info','⚖️','الوزن بعد التمرين: '+aw+' كجم','إجمالي الخسارة: <strong>'+Math.abs(lt)+' كجم</strong>'+(lt>0?' ('+Math.round(lt/(START_W-GOAL_W)*100)+'% من الهدف)':'')+'.');}
+  if(bw&&aw){var s=r1(bw-aw);html+=mkV(s>=0?'good':'info','🏋️','حرق جلسة التمرين','فرق '+(s>=0?'-':'+')+Math.abs(s)+' كجم (ماء + حرق حقيقي).');}
+  el.innerHTML=html;
+}
+function renderNotes(day,t,T){
+  var ns=[],dow=['sun','mon','tue','wed','thu','fri','sat'][keyToDate(curDate).getDay()];
+  var diff=T.tc-t.cal;
+  if(t.cal>0){
+    if(diff>400)ns.push({c:'w',i:'⚠️',ti:'سعراتك منخفضة',b:'تناولت '+t.cal+' من '+T.tc+'. أضف وجبة خفيفة (موزة + بروتين).'});
+    else if(diff>=0&&diff<=200)ns.push({c:'g',i:'🎯',ti:'سعراتك مثالية',b:'العجز اليومي '+(T.tdee-t.cal)+' سعرة ≈ خسارة '+r1((T.tdee-t.cal)/7700)+' كجم اليوم.'});
+    else if(diff<-300)ns.push({c:'b',i:'❌',ti:'تجاوزت الهدف',b:'زادت '+Math.abs(diff)+' سعرة. قلل الكميات غداً أو أضف كارديو.'});
+    if(t.p<T.tp*0.7)ns.push({c:'w',i:'🥩',ti:'البروتين منخفض',b:'تناولت '+t.p+'جم من '+T.tp+'جم. أضف صدر دجاج أو بيض أو تونة.'});
+    else if(t.p>=T.tp*0.9)ns.push({c:'g',i:'💪',ti:'بروتين ممتاز',b:t.p+'جم من '+T.tp+'جم. يحافظ على عضلاتك أثناء الخسارة.'});
+  }
+  if(['sat','sun','tue','wed'].includes(dow))ns.push({c:'i',i:'🏃',ti:'يوم كارديو الليلة',b:'الكارديو 8:30م. العشاء بعده — ركز على بروتين + كارب خفيف للتعافي.'});
+  if(['mon','thu'].includes(dow))ns.push({c:'i',i:'🏋️',ti:'يوم حديد الليلة',b:'زد الكارب +50-80جم قبل التمرين. وجبة بروتين بعده مباشرة (خلال 30 دقيقة).'});
+  if(dow==='fri')ns.push({c:'i',i:'😴',ti:'يوم راحة',b:'جسمك يبني العضلات أثناء الراحة. خفف الكارب قليلاً (لا تمرين = طاقة أقل).'});
+  var trend=getTrend();
+  if(trend!==null){
+    if(trend>0.3)ns.push({c:'g',i:'📉',ti:'وزنك ينخفض',b:'خسرت '+r1(trend)+' كجم خلال آخر أسبوع. استمر على هذا الإيقاع!'});
+    else if(trend<-0.2)ns.push({c:'w',i:'📈',ti:'الوزن ارتفع قليلاً',b:'الزيادة البسيطة طبيعية (ماء، ملح). استمر بالخطة ولا تقلق.'});
+  }
+  ns.push({c:'i',i:'💧',ti:'تذكر الماء',b:'3-4 لتر يومياً. الماء يسرع الأيض ويقلل الجوع الكاذب.'});
+  document.getElementById('aNotes').innerHTML=ns.map(function(n){
+    return '<div class="nchip '+n.c+'"><div class="nci">'+n.i+'</div><div class="nct"><strong>'+n.ti+'</strong>'+n.b+'</div></div>';
+  }).join('');
+}
+function getTrend(){
+  var all=loadAll(),keys=Object.keys(all).sort();
+  if(keys.length<2)return null;
+  var recent=keys.slice(-7);
+  var ws=recent.map(function(k){var w=all[k].weights;return w?(w.after||w.before):null;}).filter(Boolean);
+  if(ws.length<2)return null;
+  return r1(ws[0]-ws[ws.length-1]);
+}
+
+// ════════ SCHEDULE ════════
+function renderSched(){
+  var cfg=[{d:0,l:'الأحد',t:'cardio'},{d:1,l:'الاثنين',t:'iron'},{d:2,l:'الثلاثاء',t:'cardio'},
+    {d:3,l:'الأربعاء',t:'cardio'},{d:4,l:'الخميس',t:'iron'},{d:5,l:'الجمعة',t:'rest'},{d:6,l:'السبت',t:'cardio'}];
+  var today=keyToDate(curDate).getDay();
+  document.getElementById('sched').innerHTML=cfg.map(function(x){
+    var icon=x.t==='cardio'?'🏃':x.t==='iron'?'🏋️':'😴';
+    return '<div class="sdb '+x.t+(x.d===today?' today':'')+'">'+icon+' '+x.l+(x.d===today?' (اليوم)':'')+'</div>';
+  }).join('');
+}
+
+// ════════ HISTORY ════════
+function renderHistory(){
+  var all=loadAll(),filter=document.getElementById('hFilt').value;
+  var keys=Object.keys(all).sort().reverse();
+  if(filter!=='all'){var n=parseInt(filter),cut=new Date();cut.setDate(cut.getDate()-n);
+    keys=keys.filter(function(k){return keyToDate(k)>=cut;});}
+  var T=getT(),list=document.getElementById('hList');
+  if(!keys.length){list.innerHTML='<div class="empt"><div class="ei">📅</div><p>لا يوجد سجل بعد</p></div>';return;}
+  list.innerHTML=keys.map(function(k){
+    var d=all[k],t=getDayTotals(d),diff2=t.cal-T.tc;
+    var cls=t.cal===0?'warn':Math.abs(diff2)<=200?'ok':diff2>200?'over':'warn';
+    var lbl=t.cal===0?'بلا تسجيل':Math.abs(diff2)<=200?'مثالي':diff2>0?'تجاوز':'منخفض';
+    var bw=d.weights?d.weights.before:'',aw=d.weights?d.weights.after:'';
+    return '<div class="hday"><div class="hdhd" onclick="togH(\'h'+k+'\')">'+
+      '<span class="hddate">'+formatDate(k)+'</span>'+
+      '<div class="hdmeta">'+
+      (t.cal>0?'<span class="hbdg '+cls+'">'+t.cal+' ك • '+lbl+'</span>':'<span class="hbdg warn">بلا تسجيل</span>')+
+      (bw?'<span class="hbdg ok">⚖️ '+bw+'</span>':'')+
+      (aw?'<span class="hbdg ok">🏁 '+aw+'</span>':'')+
+      '</div></div>'+
+      '<div class="hdbody" id="h'+k+'">'+
+        '<div class="hdrow">'+
+          mkHst(t.cal||0,'سعرات')+mkHst((t.p||0)+'جم','بروتين')+
+          mkHst((t.c||0)+'جم','كارب')+mkHst((t.f||0)+'جم','دهون')+
+          (bw?mkHst(bw,'وزن قبل'):'')+
+          (aw?mkHst(aw,'وزن بعد'):'')+
+          (t.cal?mkHst((T.tdee-t.cal)>0?'+'+(T.tdee-t.cal):(T.tdee-t.cal),'عجز السعرات'):'')
+        +'</div>'+genDayNotes(d,t,T)+
+      '</div></div>';
+  }).join('');
+}
+function mkHst(v,l){return '<div class="hst"><div class="hv">'+v+'</div><div class="hl">'+l+'</div></div>';}
+function togH(id){var el=document.getElementById(id);if(el)el.classList.toggle('open');}
+function genDayNotes(d,t,T){
+  var ns=[],diff2=T.tc-t.cal;
+  if(t.cal>0){
+    if(Math.abs(diff2)<=200)ns.push('✅ سعرات مثالية');
+    else if(diff2<-300)ns.push('❌ تجاوز بـ'+Math.abs(diff2)+' سعرة');
+    else if(diff2>400)ns.push('⚠️ سعرات منخفضة');
+    if(t.p>=T.tp*0.9)ns.push('💪 بروتين ممتاز');
+    else if(t.p<T.tp*0.7)ns.push('🥩 بروتين منخفض ('+t.p+'/'+T.tp+'جم)');
+  }
+  var bw=d.weights?d.weights.before:null,aw=d.weights?d.weights.after:null;
+  if(bw&&aw&&bw>aw)ns.push('🏋️ حرق '+r1(bw-aw)+' كجم في التمرين');
+  if(!ns.length)return'';
+  return'<div class="hnotes"><strong>📌 ملاحظات</strong>'+ns.map(function(n){return'• '+n;}).join(' ')+'</div>';
+}
+
+// ════════ PROGRESS ════════
+function renderProgress(){
+  var all=loadAll(),T=getT(),keys=Object.keys(all).sort();
+  var ws=keys.map(function(k){var w=all[k].weights;return w?(w.after||w.before):null;}).filter(Boolean);
+  var latestW=ws.length?ws[ws.length-1]:START_W;
+  var totalLost=r1(START_W-latestW),rem=r1(Math.max(0,latestW-GOAL_W));
+  var pct=Math.min(100,Math.max(0,Math.round(totalLost/(START_W-GOAL_W)*100)));
+  var avg7=get7Defs(T),wksLeft=avg7>0?Math.ceil(rem/(avg7*7/7700)):0;
+  var daysAct=keys.length;
+  var pc=document.getElementById('pCards');
+  pc.innerHTML=
+    mkPcrd('الوزن الحالي',(latestW||START_W)+' كجم',latestW<START_W?'gn':'yw',
+      'من '+START_W+' → '+GOAL_W+' كجم',pct,'var(--g)')+
+    mkPcrd('متبقي للهدف',rem+' كجم',rem<=5?'gn':rem<=10?'yw':'rd',
+      'تحتاج خسارة '+rem+' كجم',0,'')+
+    mkPcrd('متوسط عجز (7 أيام)',avg7>0?'+'+avg7:avg7,avg7>=700?'gn':avg7>=400?'yw':'rd',
+      '≈ '+r1(avg7*7/7700)+' كجم/أسبوع',0,'')+
+    mkPcrd('أيام مسجلة',daysAct,'gn','يوم من التتبع',0,'');
+  renderPNotes(latestW,totalLost,rem,wksLeft,avg7,T);
+  drawWChart(keys,all);
+  drawCChart(keys,all,T);
+}
+function mkPcrd(title,val,cls,sub,pct,pbColor){
+  return'<div class="pcrd"><h4>'+title+'</h4><div class="pv '+cls+'">'+val+'</div><div class="ps">'+sub+'</div>'+
+    (pct?'<div class="pbw"><div class="pbt"><div class="pbf" style="width:'+pct+'%;background:'+pbColor+'"></div></div></div>'+
+      '<div class="ps" style="margin-top:3px">'+pct+'% من الهدف</div>':'')+
+    '</div>';
+}
+function renderPNotes(lw,lost,rem,weeks,avgDef,T){
+  var ns=[];
+  if(lost<=0)ns.push({c:'i',i:'🌱',ti:'بداية الرحلة',b:'سجل وزنك يومياً لرؤية التقدم.'});
+  else if(lost<2)ns.push({c:'w',i:'🔄',ti:'في البداية',b:'خسرت '+lost+' كجم. النتائج تبدأ بالظهور بعد 2-3 أسابيع من الانتظام.'});
+  else ns.push({c:'g',i:'🎉',ti:'رائع! خسرت '+lost+' كجم',b:Math.round(lost/(START_W-GOAL_W)*100)+'% من هدفك. باقي '+rem+' كجم.'});
+  if(avgDef>=700)ns.push({c:'g',i:'🔥',ti:'عجز ممتاز',b:'متوسط '+avgDef+' سعرة/يوم = ~'+r1(avgDef*7/7700)+' كجم/أسبوع. هذا الإيقاع مثالي.'});
+  else if(avgDef>400)ns.push({c:'w',i:'⚡',ti:'العجز أقل من المستهدف',b:'عجزك '+avgDef+'/700 سعرة. قلل الأكل أو زد التمرين.'});
+  else if(avgDef>0)ns.push({c:'b',i:'🔻',ti:'العجز ضعيف',b:'عجزك '+avgDef+' سعرة فقط. سبب بطء الخسارة. اتبع الخطة الغذائية بدقة.'});
+  ns.push({c:'i',i:'💡',ti:'نصيحة لتسريع الخسارة',b:'دجاج+بيض+تونة+خضار+شوفان. تجنب السكر والنشويات البيضاء الزائدة. النوم 7-8 ساعات ضروري.'});
+  ns.push({c:'i',i:'🏆',ti:'توقع الوصول للهدف',b:weeks>0?'بهذا الإيقاع ستصل لـ 75 كجم خلال ~'+weeks+' أسبوع (~'+Math.ceil(weeks/4.3)+' أشهر).':'أنت على وشك تحقيق الهدف!'});
+  document.getElementById('pNotes').innerHTML=ns.map(function(n){
+    return'<div class="nchip '+n.c+'"><div class="nci">'+n.i+'</div><div class="nct"><strong>'+n.ti+'</strong>'+n.b+'</div></div>';
+  }).join('');
+}
+
+// ════════ CHARTS (no roundRect) ════════
+function drawWChart(keys,all){
+  var canvas=document.getElementById('wChart');
+  if(!canvas)return;
+  canvas.width=canvas.parentElement.clientWidth||700;
+  var ctx=canvas.getContext('2d');
+  var data=[];
+  keys.forEach(function(k){var w=all[k].weights;if(w&&(w.after||w.before))data.push({k:k,w:w.after||w.before});});
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(data.length<2){
+    ctx.fillStyle='#94a3b8';ctx.font='13px Cairo';ctx.textAlign='center';
+    ctx.fillText('سجل وزنك يومياً لتظهر الرسم البياني',canvas.width/2,canvas.height/2);return;}
+  var W=canvas.width,H=canvas.height,PAD=44;
+  var ws=data.map(function(d){return d.w;});
+  var minW=Math.min.apply(null,ws)-1,maxW=Math.max.apply(null,ws)+1;
+  var xS=(W-PAD*2)/(data.length-1),yS=(H-PAD*2)/(maxW-minW);
+  // goal line
+  ctx.save();ctx.strokeStyle='rgba(34,197,94,.3)';ctx.lineWidth=1;
+  ctx.setLineDash([5,5]);
+  var gy=H-PAD-(GOAL_W-minW)*yS;
+  ctx.beginPath();ctx.moveTo(PAD,gy);ctx.lineTo(W-PAD,gy);ctx.stroke();
+  ctx.restore();
+  ctx.fillStyle='rgba(34,197,94,.7)';ctx.font='10px Cairo';ctx.textAlign='left';
+  ctx.fillText('هدف '+GOAL_W+'كجم',PAD+2,gy-4);
+  // line gradient
+  var grad=ctx.createLinearGradient(0,0,0,H);
+  grad.addColorStop(0,'rgba(249,115,22,.15)');
+  grad.addColorStop(1,'rgba(249,115,22,0)');
+  ctx.beginPath();
+  data.forEach(function(d,i){var x=PAD+i*xS,y=H-PAD-(d.w-minW)*yS;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.lineTo(PAD+(data.length-1)*xS,H-PAD);ctx.lineTo(PAD,H-PAD);ctx.closePath();
+  ctx.fillStyle=grad;ctx.fill();
+  // main line
+  ctx.beginPath();ctx.strokeStyle='#f97316';ctx.lineWidth=2.5;
+  data.forEach(function(d,i){var x=PAD+i*xS,y=H-PAD-(d.w-minW)*yS;i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);});
+  ctx.stroke();
+  // dots
+  data.forEach(function(d,i){
+    var x=PAD+i*xS,y=H-PAD-(d.w-minW)*yS;
+    ctx.fillStyle='#f97316';ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();
+    if(i===0||i===data.length-1||i%Math.ceil(data.length/5)===0){
+      ctx.fillStyle='#f1f5f9';ctx.font='10px Cairo';ctx.textAlign='center';
+      ctx.fillText(d.w+'كجم',x,y-9);}
+  });
+}
+function drawCChart(keys,all,T){
+  var canvas=document.getElementById('calChart');
+  if(!canvas)return;
+  canvas.width=canvas.parentElement.clientWidth||700;
+  var ctx=canvas.getContext('2d');
+  var data=[];
+  keys.forEach(function(k){var t2=getDayTotals(all[k]);if(t2.cal>0)data.push({k:k,cal:t2.cal});});
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  if(!data.length){
+    ctx.fillStyle='#94a3b8';ctx.font='13px Cairo';ctx.textAlign='center';
+    ctx.fillText('لا توجد بيانات بعد',canvas.width/2,canvas.height/2);return;}
+  var W=canvas.width,H=canvas.height,PAD=34;
+  var maxC=Math.max.apply(null,data.map(function(d){return d.cal;}));
+  maxC=Math.max(maxC,T.tc)+200;
+  var step=(W-PAD*2)/data.length;
+  var bw=Math.max(5,Math.min(28,step-5));
+  // target line
+  ctx.strokeStyle='rgba(249,115,22,.4)';ctx.lineWidth=1;
+  ctx.setLineDash([4,4]);
+  var ty=H-PAD-((T.tc/maxC)*(H-PAD*2));
+  ctx.beginPath();ctx.moveTo(PAD,ty);ctx.lineTo(W-PAD,ty);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle='rgba(249,115,22,.7)';ctx.font='10px Cairo';ctx.textAlign='left';
+  ctx.fillText('هدف '+T.tc+'ك',PAD+2,ty-4);
+  // bars
+  data.forEach(function(d,i){
+    var x=PAD+i*step+(step-bw)/2;
+    var bh=(d.cal/maxC)*(H-PAD*2);
+    var y=H-PAD-bh;
+    var over=d.cal>T.tc*1.05,low=d.cal<T.tc*.7;
+    ctx.fillStyle=over?'rgba(239,68,68,.6)':low?'rgba(234,179,8,.6)':'rgba(34,197,94,.6)';
+    ctx.fillRect(x,y,bw,bh);
+  });
+}
+
+// ════════ EXPORT ════════
+function exportData(){
+  var data=loadAll(),T=getT();
+  var csv='\uFEFFالتاريخ,اليوم,السعرات,البروتين,الكارب,الدهون,الوزن قبل,الوزن بعد,العجز\n';
+  Object.keys(data).sort().forEach(function(k){
+    var d=data[k],t=getDayTotals(d),dt=keyToDate(k);
+    csv+=k+','+DAYS_AR[dt.getDay()]+','+t.cal+','+t.p+','+t.c+','+t.f+','+(d.weights&&d.weights.before||'')+','+(d.weights&&d.weights.after||'')+','+(T.tdee-t.cal)+'\n';
+  });
+  var a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='health_'+todayKey()+'.csv';a.click();
+}
+
+// ════════ TAB SWITCH ════════
+function swTab(tab){
+  var tabs=['add','list','analysis','history','progress'];
+  document.querySelectorAll('.mta').forEach(function(t,i){t.classList.toggle('active',tabs[i]===tab);});
+  document.querySelectorAll('.tpane').forEach(function(p,i){p.classList.toggle('active',tabs[i]===tab);});
+  if(tab==='history')renderHistory();
+  if(tab==='progress')renderProgress();
+  if(tab==='analysis')renderAnalysis();
+  if(tab==='analysis')renderSched();
+}
+
+// Start app
+window.addEventListener('load', appInit);
+
+// Offline detection
+window.addEventListener('online', function(){document.getElementById('offlineBar').style.display='none';});
+window.addEventListener('offline', function(){document.getElementById('offlineBar').style.display='block';});
+</script>
+</body>
+</html>
